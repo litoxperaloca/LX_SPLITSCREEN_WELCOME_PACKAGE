@@ -6,7 +6,7 @@
 
 > For couch co-op runs where you want to start playing, not start scavenging.
 
-`Project Zomboid B42.21+` · `v2.2.0` · `CC0`
+`Project Zomboid B42.21+` · `v2.3.0` · `CC0`
 
 [English](#english) · [Español](#español) · [Русский](#русский)
 
@@ -30,7 +30,8 @@ B42 keeps improving controller support, but it is still rough, and the aim-and-s
 - **What is in it** — Shotgun and 4 boxes of shells, machete, crowbar, hammer, screwdriver, bolt cutters, blowtorch, welding mask, wood axe, saw, box of nails, rope, torch, a full canteen and 4 bandages.
 - **Pick what you get** — Backpack, weapons, tools and survival are four separate switches. Turn the backpack off and the gear goes straight to your inventory; turn weapons off for a tools-only building run.
 - **Careful about your stuff** — Anything that does not fit in the pack goes to the main inventory. If you are already wearing something on your back, the pack stays in your inventory instead — nothing you are wearing is ever replaced.
-- **Does not duplicate** — Recorded in the character's own data: reloading a save never hands out a second one, and a character rebuilt from a save is recognised. A brand new character — after dying, say — gets a fresh one.
+- **Does not duplicate** — Recorded in the character's own data: reloading a save never hands out a second one.
+- **A smaller kit after dying** — School bag, hammer, screwdriver, crowbar, torch, a full canteen and 2 bandages. No shotgun, so dying is not a way to collect them. Each group can be switched, or choose the same kit again, or nothing. A new save starts over.
 
 ### Requirements
 
@@ -53,12 +54,12 @@ Subscribe on the Workshop page. Steam downloads it; then start Project Zomboid, 
 
 ### Options
 
-Options → MODS → **LX Split-Screen Welcome Package**. Master switch plus one toggle each for backpack, weapons, tools and survival.
+Options → MODS → **LX Split-Screen Welcome Package**. Master switch, one toggle each for backpack, weapons, tools and survival, and what the next character gets after dying.
 
 ### Notes
 
 - This is a convenience mod — it is meant to skip the opening scavenge, not to be balanced.
-- Delivered about 2 seconds after spawning, once the character has finished initialising.
+- Delivered right after spawning, as soon as the character is ready.
 - Works in normal singleplayer too; split-screen is just where it matters most.
 
 ### License
@@ -104,7 +105,8 @@ La B42 viene mejorando el soporte de mando, pero todavía deja mucho que desear,
 - **Qué trae** — Escopeta y 4 cajas de cartuchos, machete, palanqueta, martillo, destornillador, cortapernos, soplete, máscara de soldador, hacha de leñador, sierra, caja de clavos, cuerda, linterna, una cantimplora llena y 4 vendas.
 - **Elegí qué recibís** — Mochila, armas, herramientas y supervivencia son cuatro interruptores separados. Apagá la mochila y el equipo va directo al inventario; apagá las armas para una partida de pura construcción.
 - **Cuida tus cosas** — Lo que no entra en la mochila va al inventario principal. Si ya tenés algo puesto en la espalda, la mochila queda en el inventario — nunca se pisa nada de lo que tengas puesto.
-- **No se duplica** — Queda registrado en los datos del propio personaje: recargar la partida nunca entrega un segundo, y un personaje reconstruido desde el guardado se reconoce. Un personaje nuevo — después de morir, por ejemplo — recibe uno nuevo.
+- **No se duplica** — Queda registrado en los datos del propio personaje: recargar la partida nunca entrega un segundo.
+- **Un kit más chico después de morir** — Mochila escolar, martillo, destornillador, palanqueta, linterna, una cantimplora llena y 2 vendas. Sin escopeta: morir no sirve para juntarlas. Cada grupo se puede apagar, y también podés elegir el mismo paquete otra vez, o nada. Una partida nueva empieza de cero.
 
 ### Requisitos
 
@@ -128,12 +130,12 @@ alcanza para todos los jugadores.
 
 ### Opciones
 
-Opciones → MODS → **LX Pantalla dividida: paquete de bienvenida**. Interruptor general más un toggle para mochila, armas, herramientas y supervivencia.
+Opciones → MODS → **LX Pantalla dividida: paquete de bienvenida**. Interruptor general, uno para mochila, armas, herramientas y supervivencia, y qué recibe el personaje siguiente después de morir.
 
 ### Notas
 
 - Es un mod de comodidad — está para saltearse el revoleo inicial, no para estar balanceado.
-- Se entrega unos 2 segundos después de aparecer, cuando el personaje terminó de inicializarse.
+- Se entrega apenas aparecés, en cuanto el personaje está listo.
 - Funciona también en un jugador normal; la pantalla dividida es solo donde más se nota.
 
 ### Licencia
@@ -154,8 +156,8 @@ Si estos mods te arreglaron el coop, podés invitarme un café — [![ko-fi](htt
 - [LX Split-Screen Skills Boost](https://github.com/litoxperaloca/LX_SPLITSCREEN_SKILLS_IMPROVE) — Un piso de habilidades configurable por personaje local.
 - [LX Theodore Split-Screen Fix](https://github.com/litoxperaloca/LX_TheodoreSplit) — Theodore, el NPC familiar, reacciona a todos los jugadores locales y anda con mando.
 - [LX NPC Bases Split-Screen Fix](https://github.com/litoxperaloca/LX_NPCBasesSplit) — Los asentamientos de bandidos se abren en tu mitad de pantalla, andan con mando, y siguen apareciendo mientras viajas.
-- [LX HydeCo Underground Split-Screen Fix](https://github.com/litoxperaloca/LX_HydeCoSplit) — Cada jugador tiene su propio panel de respiracion bajo tierra, abierto y manejado con su propio mando.
-- [LX Heli Pack Split-Screen Fix](https://github.com/litoxperaloca/LX_HeliPackSplit) — Los dos jugadores pueden volar los helicopteros, cada uno con su mando y control analogico.
+- [LX HydeCo Underground Split-Screen Fix](https://github.com/litoxperaloca/LX_HydeCoSplit) — Cada jugador tiene su propio panel de respiración bajo tierra, abierto y manejado con su propio mando.
+- [LX Heli Pack Split-Screen Fix](https://github.com/litoxperaloca/LX_HeliPackSplit) — Los dos jugadores pueden volar los helicópteros, cada uno con su mando y control analogico.
 
 ---
 
@@ -179,7 +181,8 @@ B42 продолжает улучшать поддержку контролле�
 - **Что внутри** — Дробовик и 4 коробки патронов, мачете, монтировка, молоток, отвёртка, болторез, газовая горелка, сварочная маска, колун, пила, коробка гвоздей, верёвка, фонарик, полная фляга и 4 бинта.
 - **Выберите, что получите** — Рюкзак, оружие, инструменты и выживание — четыре отдельных переключателя. Отключите рюкзак, и снаряжение попадёт прямо в инвентарь; отключите оружие для чисто строительной партии.
 - **Бережно относится к вашим вещам** — Всё, что не помещается в рюкзак, попадает в основной инвентарь. Если у вас уже что-то надето за спиной, рюкзак останется в инвентаре — надетые вещи никогда не заменяются.
-- **Не дублируется** — Записывается в данные самого персонажа: перезагрузка сохранения не выдаёт второй набор, а персонаж, восстановленный из сохранения, распознаётся. Совсем новый персонаж — например, после смерти — получает новый.
+- **Не дублируется** — Записывается в данные самого персонажа: перезагрузка сохранения не выдаёт второй набор.
+- **Набор поменьше после смерти** — Школьный рюкзак, молоток, отвёртка, лом, фонарик, полная фляга и 2 бинта. Без дробовика. Каждую группу можно отключить, выбрать тот же набор или ничего. Новое сохранение начинается заново.
 
 ### Требования
 
@@ -203,12 +206,12 @@ B42 продолжает улучшать поддержку контролле�
 
 ### Настройки
 
-Настройки → МОДЫ → **LX Разделённый экран: стартовый набор**. Главный переключатель плюс по одному на рюкзак, оружие, инструменты и выживание.
+Настройки → МОДЫ → **LX Разделённый экран: стартовый набор**. Главный переключатель, по одному на рюкзак, оружие, инструменты и выживание, и что получает следующий персонаж после смерти.
 
 ### Примечания
 
 - Это мод для удобства — он сделан, чтобы пропустить начальный сбор хлама, а не чтобы быть сбалансированным.
-- Выдаётся примерно через 2 секунды после появления, когда персонаж закончил инициализацию.
+- Выдаётся сразу после появления, как только персонаж готов.
 - Работает и в обычной одиночной игре; при разделённом экране это просто заметнее всего.
 
 ### Лицензия
