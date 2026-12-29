@@ -1,0 +1,142 @@
+{
+  "UI_LXWP_name": {
+    "EN": "LX Split-Screen Welcome Package",
+    "ES": "LX Pantalla dividida: paquete de bienvenida",
+    "RU": "LX Разделённый экран: стартовый набор"
+  },
+  "UI_LXWP_desc": {
+    "EN": "The first character of each local player gets a starter kit on their back. The ones after dying get a smaller one. Choose what each brings.",
+    "ES": "El primer personaje de cada jugador local recibe un equipo inicial en la espalda. Los que vienen después de morir, uno más chico. Elegí qué lleva cada uno.",
+    "RU": "Первый персонаж каждого локального игрока получает стартовый набор за спину. Те, кто появляется после смерти, — набор поменьше. Выберите, что в них входит."
+  },
+  "UI_LXWP_enable": {
+    "EN": "Enable welcome package",
+    "ES": "Activar paquete de bienvenida",
+    "RU": "Включить стартовый набор"
+  },
+  "UI_LXWP_enable_tip": {
+    "EN": "Off = the mod does nothing. Characters who already got their package keep it.",
+    "ES": "Apagado = el mod no hace nada. Los personajes que ya recibieron el paquete lo conservan.",
+    "RU": "Выключено — мод ничего не делает. Персонажи, уже получившие набор, его сохраняют."
+  },
+  "UI_LXWP_first": {
+    "EN": "First character",
+    "ES": "Primer personaje",
+    "RU": "Первый персонаж"
+  },
+  "UI_LXWP_backpack": {
+    "EN": "Army ALICE pack",
+    "ES": "Mochila militar ALICE",
+    "RU": "Армейский рюкзак ALICE"
+  },
+  "UI_LXWP_backpack_tip": {
+    "EN": "Off = the gear goes straight into the main inventory, with no backpack.",
+    "ES": "Apagado = el equipo va directo al inventario principal, sin mochila.",
+    "RU": "Выключено — снаряжение попадёт сразу в основной инвентарь, без рюкзака."
+  },
+  "UI_LXWP_weapons": {
+    "EN": "Weapons (shotgun, 4 boxes of shells, machete)",
+    "ES": "Armas (escopeta, 4 cajas de cartuchos, machete)",
+    "RU": "Оружие (дробовик, 4 коробки патронов, мачете)"
+  },
+  "UI_LXWP_weapons_tip": {
+    "EN": "Off = no weapons or ammo in the package.",
+    "ES": "Apagado = el paquete no trae armas ni munición.",
+    "RU": "Выключено — в наборе не будет оружия и патронов."
+  },
+  "UI_LXWP_tools": {
+    "EN": "Tools (hammer, saw, axe, blowtorch, crowbar...)",
+    "ES": "Herramientas (martillo, sierra, hacha, soplete, palanqueta...)",
+    "RU": "Инструменты (молоток, пила, топор, газовая горелка, монтировка...)"
+  },
+  "UI_LXWP_tools_tip": {
+    "EN": "Off = no building or breaching tools in the package.",
+    "ES": "Apagado = el paquete no trae herramientas de construcción ni de entrada forzada.",
+    "RU": "Выключено — в наборе не будет строительных и взломных инструментов."
+  },
+  "UI_LXWP_survival": {
+    "EN": "Survival (full canteen, 4 bandages)",
+    "ES": "Supervivencia (cantimplora llena, 4 vendas)",
+    "RU": "Выживание (полная фляга, 4 бинта)"
+  },
+  "UI_LXWP_survival_tip": {
+    "EN": "Off = no water or medical supplies in the package.",
+    "ES": "Apagado = el paquete no trae agua ni material médico.",
+    "RU": "Выключено — в наборе не будет воды и медикаментов."
+  },
+  "UI_LXWP_again": {
+    "EN": "After dying",
+    "ES": "Después de morir",
+    "RU": "После смерти"
+  },
+  "UI_LXWP_respawn": {
+    "EN": "The next character gets",
+    "ES": "El personaje siguiente recibe",
+    "RU": "Следующий персонаж получает"
+  },
+  "UI_LXWP_respawn_tip": {
+    "EN": "The small kit has no shotgun, so dying is not a way to collect them.",
+    "ES": "El kit chico no trae escopeta: morir no sirve para juntarlas.",
+    "RU": "В малом наборе нет дробовика, поэтому копить их смертями не получится."
+  },
+  "UI_LXWP_respawn_same": {
+    "EN": "The same kit",
+    "ES": "El mismo paquete",
+    "RU": "Тот же набор"
+  },
+  "UI_LXWP_respawn_small": {
+    "EN": "The small kit",
+    "ES": "El kit chico",
+    "RU": "Малый набор"
+  },
+  "UI_LXWP_respawn_nothing": {
+    "EN": "Nothing",
+    "ES": "Nada",
+    "RU": "Ничего"
+  },
+  "UI_LXWP_small_backpack": {
+    "EN": "Small kit: school bag",
+    "ES": "Kit chico: mochila escolar",
+    "RU": "Малый набор: школьный рюкзак"
+  },
+  "UI_LXWP_small_backpack_tip": {
+    "EN": "Off = the items go straight to the main inventory.",
+    "ES": "Apagado = las cosas van directo al inventario principal.",
+    "RU": "Выкл. = предметы сразу попадают в основной инвентарь."
+  },
+  "UI_LXWP_small_weapons": {
+    "EN": "Small kit: machete",
+    "ES": "Kit chico: machete",
+    "RU": "Малый набор: мачете"
+  },
+  "UI_LXWP_small_weapons_tip": {
+    "EN": "Off by default.",
+    "ES": "Apagado de fábrica.",
+    "RU": "По умолчанию выключено."
+  },
+  "UI_LXWP_small_tools": {
+    "EN": "Small kit: hammer, screwdriver, crowbar, torch",
+    "ES": "Kit chico: martillo, destornillador, palanqueta, linterna",
+    "RU": "Малый набор: молоток, отвёртка, лом, фонарик"
+  },
+  "UI_LXWP_small_tools_tip": {
+    "EN": "Off = no tools after dying.",
+    "ES": "Apagado = sin herramientas después de morir.",
+    "RU": "Выкл. = без инструментов после смерти."
+  },
+  "UI_LXWP_small_survival": {
+    "EN": "Small kit: full canteen, 2 bandages",
+    "ES": "Kit chico: cantimplora llena, 2 vendas",
+    "RU": "Малый набор: полная фляга, 2 бинта"
+  },
+  "UI_LXWP_small_survival_tip": {
+    "EN": "Off = no water or bandages after dying.",
+    "ES": "Apagado = sin agua ni vendas después de morir.",
+    "RU": "Выкл. = без воды и бинтов после смерти."
+  },
+  "UI_LXWP_halo": {
+    "EN": "Welcome package received",
+    "ES": "Paquete de bienvenida recibido",
+    "RU": "Стартовый набор получен"
+  }
+}

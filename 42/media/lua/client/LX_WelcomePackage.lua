@@ -1,218 +1,120 @@
 --[[
     LX_SPLITSCREEN_WELCOME_PACKAGE
 
-    Every local character (player 1, 2, 3 or 4 in split-screen) gets, once, an army ALICE
-    pack worn on the back, filled with survival and building gear.
+    Every local character (player 1, 2, 3 or 4 in split-screen) gets a kit once.
 
-    Contents are grouped and each group can be switched off in the mod options:
-      - Backpack : the ALICE pack itself (off = everything goes to the main inventory).
-      - Weapons  : shotgun, 4 boxes of shells, machete.
-      - Tools    : hammer, screwdriver, bolt cutters, crowbar, blowtorch, welding mask,
-                   wood axe, saw, box of nails, rope, torch.
-      - Survival : full canteen, 4 bandages.
+      - The first character of each player in a save gets the full kit: an army ALICE pack worn on
+        the back, filled with survival and building gear.
+      - The ones after dying get a smaller one, so the shotgun cannot be farmed.
+
+    What each kit brings is chosen group by group in the mod options (Options -> MODS).
 
     - Recorded in the character's modData: reloading never duplicates it.
-    - A character who already received v1 only gets the v2 additions.
-    - A new character (after dying, for instance) gets the whole thing.
-    - Anything that does not fit in the pack (capacity 28) goes to the main inventory.
-    - Delivered ~2 s after spawning, once the character has finished initialising.
-    - If something is already worn on the back, the pack stays in the inventory
+    - Which players already had their full kit is recorded in the save (ModData), so a new save
+      starts over.
+    - Anything that does not fit in the bag goes to the main inventory.
+    - If something is already worn on the back, the bag stays in the inventory
       (nothing you are wearing is ever replaced).
-
-    v2.1.0 - contents are configurable (Options -> MODS), text is translatable.
 ]]
 
-local FLAG_V1 = "LX_WelcomePackage_v1"
-local FLAG_V2 = "LX_WelcomePackage_v2"
-local BAG = "Base.Bag_ALICEpack_Army"
--- ESPERA ANTES DE APLICAR.
--- Antes era un tiempo fijo (2000 ms) puesto por las dudas, sin justificar. Eso
--- hacia que esto fuera SIEMPRE lo ultimo en aparecer al spawnear, y en la
--- primera carga mucho peor: el chequeo vive en OnPlayerUpdate, que solo corre
--- cuando hay un frame, y en la primera carga el framerate esta por el piso
--- mientras se arman los chunks. O sea que el reloj llegaba, pero el chequeo
--- esperaba a que hubiera un frame.
---
--- Lo que esto necesita de verdad es el inventario del personaje, nada mas.
--- Asi que se espera a ESO: un piso corto para no pisar la pasada de equipo
--- inicial del juego, y un techo por si la condicion no llegara nunca.
-local MIN_MS = 400    -- piso: deja terminar el equipo inicial de vanilla
-local MAX_MS = 6000   -- techo: si nunca queda listo, se intenta igual
+LXWelcomePackage = LXWelcomePackage or {}
+local M = LXWelcomePackage
 
--- { fullType, count, group }
-local CONTENTS_V1 = {
-    { "Base.Shotgun", 1, "weapons" },
-    { "Base.ShotgunShellsBox", 4, "weapons" },
-    { "Base.Hammer", 1, "tools" },
-    { "Base.Screwdriver", 1, "tools" },
-    { "Base.BoltCutters", 1, "tools" },
-    { "Base.Machete", 1, "weapons" },
-    { "Base.Crowbar", 1, "tools" },
-}
-local CANTEEN = { "Base.Canteen", 1, "survival" }
-local CONTENTS_V2 = {
-    { "Base.BlowTorch", 1, "tools" },
-    { "Base.WeldingMask", 1, "tools" },
-    { "Base.WoodAxe", 1, "tools" },
-    { "Base.Saw", 1, "tools" },
-    { "Base.NailsBox", 1, "tools" },
-    { "Base.Rope", 1, "tools" },
-    { "Base.HandTorch", 1, "tools" },
-    { "Base.Bandage", 4, "survival" },
-}
+local GIVEN = "LX_WelcomePackage"                                    -- character's modData, and the save's ModData
+local OLD_FLAGS = { "LX_WelcomePackage_v1", "LX_WelcomePackage_v2" } -- characters who got it before v2.3.0
 
-local opt = { enabled = true, backpack = true, weapons = true, tools = true, survival = true }
-local pending = {} -- [playerNum] = timestamp from which to deliver
+-- { fullType, count }. Water goes in the canteens.
+M.KITS = {
+    full = {
+        bag = "Base.Bag_ALICEpack_Army",
+        weapons = { { "Base.Shotgun", 1 }, { "Base.ShotgunShellsBox", 4 }, { "Base.Machete", 1 } },
+        tools = { { "Base.Hammer", 1 }, { "Base.Screwdriver", 1 }, { "Base.BoltCutters", 1 }, { "Base.Crowbar", 1 },
+            { "Base.BlowTorch", 1 }, { "Base.WeldingMask", 1 }, { "Base.WoodAxe", 1 }, { "Base.Saw", 1 },
+            { "Base.NailsBox", 1 }, { "Base.Rope", 1 }, { "Base.HandTorch", 1 } },
+        survival = { { "Base.Canteen", 1 }, { "Base.Bandage", 4 } },
+    },
+    small = {
+        bag = "Base.Bag_Schoolbag",
+        weapons = { { "Base.Machete", 1 } },
+        tools = { { "Base.Hammer", 1 }, { "Base.Screwdriver", 1 }, { "Base.Crowbar", 1 }, { "Base.HandTorch", 1 } },
+        survival = { { "Base.Canteen", 1 }, { "Base.Bandage", 2 } },
+    },
+}
+local GROUPS = { "weapons", "tools", "survival" } -- packed in this order
+
+local SAME, SMALL, NOTHING = 1, 2, 3 -- after dying
+M.opt = {
+    enabled = true, respawn = SMALL,
+    full = { bag = true, weapons = true, tools = true, survival = true },
+    small = { bag = true, weapons = false, tools = true, survival = true },
+}
+local opt = M.opt
 
 local function log(msg) print("[LX_WelcomePackage] " .. tostring(msg)) end
 
 local function fillWithWater(item)
-    if not item or not item.getFluidContainer then return end
-    local fc = item:getFluidContainer()
-    if not fc then return end
-    fc:Empty()
-    fc:addFluid(FluidType.Water, fc:getCapacity())
+    local fluids = item:getFluidContainer()
+    if not fluids then return end
+    fluids:Empty()
+    fluids:addFluid(FluidType.Water, fluids:getCapacity())
 end
 
--- Puts the item in the pack if it fits, otherwise in the main inventory.
-local function put(player, bagInv, inv, fullType)
+-- Puts the item in the bag if it fits, otherwise in the main inventory.
+local function put(player, bagInv, fullType)
     local item = instanceItem(fullType)
-    if not item then
-        log("could not create " .. fullType)
-        return nil
-    end
-    if bagInv and bagInv:hasRoomFor(player, item) then
-        return bagInv:AddItem(item)
-    end
-    return inv:AddItem(item)
+    if not item then return log("could not create " .. fullType) end
+    if fullType == "Base.Canteen" then fillWithWater(item) end
+    local target = bagInv and bagInv:hasRoomFor(player, item) and bagInv or player:getInventory()
+    target:AddItem(item)
 end
 
-local function putList(player, bagInv, inv, list)
-    for _, entry in ipairs(list) do
-        if opt[entry[3]] ~= false then
-            for _ = 1, entry[2] do put(player, bagInv, inv, entry[1]) end
-        end
-    end
-end
-
--- The ALICE pack we already gave them (worn or in the inventory), if any.
-local function findOurBag(player)
-    local inv = player:getInventory()
-    local items = inv:getItems()
-    for i = 0, items:size() - 1 do
-        local it = items:get(i)
-        if it and it:getFullType() == BAG and player:isEquippedClothing(it) then return it end
-    end
-    for i = 0, items:size() - 1 do
-        local it = items:get(i)
-        if it and it:getFullType() == BAG then return it end
-    end
-    return nil
-end
-
-local function giveCanteen(player, bagInv, inv)
-    if opt.survival == false then return end
-    local canteen = put(player, bagInv, inv, CANTEEN[1])
-    if canteen then
-        local ok, err = pcall(fillWithWater, canteen)
-        if not ok then log("canteen: " .. tostring(err)) end
-    end
-end
-
-local function giveFull(player)
-    local inv = player:getInventory()
-    local bag, bagInv = nil, nil
-    if opt.backpack ~= false then
-        bag = inv:AddItem(BAG)
-        if not bag then
-            log("could not create the backpack " .. BAG)
-            return false
-        end
-        bagInv = bag:getItemContainer()
-    end
-
-    putList(player, bagInv, inv, CONTENTS_V1)
-    giveCanteen(player, bagInv, inv)
-    putList(player, bagInv, inv, CONTENTS_V2)
-
-    -- wear it on the back if that slot is free
-    if bag then
-        local loc = bag:canBeEquipped()
-        if loc and loc ~= "" and not player:getWornItem(loc) then
-            player:setWornItem(loc, bag)
-            pcall(syncVisuals, player)
-        end
-    end
-    return true
-end
-
-local function giveV2Extras(player)
-    local inv = player:getInventory()
-    local bag = findOurBag(player)
+-- Returns whether there was anything to give.
+local function giveKit(player, kit, chosen)
+    local bag = chosen.bag and player:getInventory():AddItem(kit.bag) or nil
     local bagInv = bag and bag:getItemContainer() or nil
-    putList(player, bagInv, inv, CONTENTS_V2)
-    return true
+    local any = bag ~= nil
+    for _, group in ipairs(GROUPS) do
+        if chosen[group] then
+            any = true
+            for _, entry in ipairs(kit[group]) do
+                for _ = 1, entry[2] do put(player, bagInv, entry[1]) end
+            end
+        end
+    end
+    -- wear it on the back if that slot is free
+    local location = bag and bag:canBeEquipped()
+    if location and location ~= "" and not player:getWornItem(location) then
+        player:setWornItem(location, bag)
+        syncVisuals(player)
+    end
+    return any
 end
 
-local function give(player)
-    if not opt.enabled then return end
-
+local function alreadyGiven(player)
     local md = player:getModData()
-    if md[FLAG_V1] and md[FLAG_V2] then return end
-
-    -- extra safety: if they already have the ALICE pack (e.g. a character rebuilt from the
-    -- save) do not hand out another full one; at most the v2 extras.
-    if not md[FLAG_V1] and findOurBag(player) then
-        md[FLAG_V1] = true
-        log("player " .. (player:getPlayerNum() + 1) .. " already had the pack: not giving another")
-        if md[FLAG_V2] then return end
+    if md[GIVEN] then return true end
+    for _, flag in ipairs(OLD_FLAGS) do
+        if md[flag] then return true end
     end
-
-    local done, what
-    if not md[FLAG_V1] then
-        done, what = giveFull(player), "full package"
-    else
-        done, what = giveV2Extras(player), "v2 extras"
-    end
-    if not done then return end
-
-    md[FLAG_V1] = true
-    md[FLAG_V2] = true
-    pcall(function() HaloTextHelper.addGoodText(player, getText("UI_LXWP_halo")) end)
-    log(what .. " delivered to player " .. (player:getPlayerNum() + 1))
+    return false
 end
 
--- Listo = tiene inventario. Es todo lo que la entrega necesita.
-local function lxReady(player)
-    local ok, inv = pcall(player.getInventory, player)
-    return ok and inv ~= nil
+function M.give(player, playerNum)
+    if not opt.enabled then return end
+    local save = ModData.getOrCreate(GIVEN)
+    local first = not save[playerNum + 1]
+    save[playerNum + 1] = true -- also for characters from before this was recorded
+    if alreadyGiven(player) then return end
+    player:getModData()[GIVEN] = true
+
+    if not first and opt.respawn == NOTHING then return end
+    local name = (first or opt.respawn == SAME) and "full" or "small"
+    if not giveKit(player, M.KITS[name], opt[name]) then return end
+    HaloTextHelper.addGoodText(player, getText("UI_LXWP_halo"))
+    log(name .. " kit delivered to player " .. (playerNum + 1))
 end
 
-local function onCreatePlayer(playerNum, player)
-    if playerNum == nil or playerNum < 0 or playerNum > 3 then return end
-    local now = getTimestampMs()
-    pending[playerNum] = { from = now + MIN_MS, deadline = now + MAX_MS }
-end
-
-local function onPlayerUpdate(player)
-    if not player then return end
-    local n = player:getPlayerNum()
-    local w = n and pending[n]
-    if not w then return end
-    local now = getTimestampMs()
-    if now < w.from then return end
-    -- se aplica apenas esta listo; el techo evita esperar para siempre
-    if not lxReady(player) and now < w.deadline then return end
-    pending[n] = nil
-    if player:isDead() then return end
-    local okLocal, isLocal = pcall(player.isLocalPlayer, player)
-    if not okLocal or not isLocal then return end
-    local ok, err = pcall(give, player)
-    if not ok then log("error: " .. tostring(err)) end
-end
-
-Events.OnCreatePlayer.Add(onCreatePlayer)
-Events.OnPlayerUpdate.Add(onPlayerUpdate)
+require("LXWP_Spawn").onReady(M.give)
 
 -- ---------------------------------------------------------------- options
 if PZAPI and PZAPI.ModOptions then
@@ -220,32 +122,48 @@ if PZAPI and PZAPI.ModOptions then
     o:addDescription(getText("UI_LXWP_desc"))
     o:addSeparator()
     local tEnabled = o:addTickBox("ENABLED", getText("UI_LXWP_enable"), true, getText("UI_LXWP_enable_tip"))
-    local tBag = o:addTickBox("BACKPACK", getText("UI_LXWP_backpack"), true, getText("UI_LXWP_backpack_tip"))
-    local tWeapons = o:addTickBox("WEAPONS", getText("UI_LXWP_weapons"), true, getText("UI_LXWP_weapons_tip"))
-    local tTools = o:addTickBox("TOOLS", getText("UI_LXWP_tools"), true, getText("UI_LXWP_tools_tip"))
-    local tSurvival = o:addTickBox("SURVIVAL", getText("UI_LXWP_survival"), true, getText("UI_LXWP_survival_tip"))
 
-    -- Greys the group switches out while the master switch is off.
-    local function setGroupsEnabled(on)
-        for _, t in ipairs({ tBag, tWeapons, tTools, tSurvival }) do
-            if t and t.setEnabled then pcall(t.setEnabled, t, on == true) end
+    -- { key in opt, option id, text }. The ids of the full kit are the ones it always had.
+    local function group(kit, prefix, rows)
+        local ticks = {}
+        for _, row in ipairs(rows) do
+            ticks[row[1]] = o:addTickBox(prefix .. row[2], getText("UI_LXWP_" .. row[3]), opt[kit][row[1]],
+                getText("UI_LXWP_" .. row[3] .. "_tip"))
         end
+        return ticks
+    end
+    o:addTitle(getText("UI_LXWP_first"))
+    local full = group("full", "", { { "bag", "BACKPACK", "backpack" }, { "weapons", "WEAPONS", "weapons" },
+        { "tools", "TOOLS", "tools" }, { "survival", "SURVIVAL", "survival" } })
+    o:addTitle(getText("UI_LXWP_again"))
+    local cRespawn = o:addComboBox("RESPAWN", getText("UI_LXWP_respawn"), getText("UI_LXWP_respawn_tip"))
+    cRespawn:addItem(getText("UI_LXWP_respawn_same"), false)
+    cRespawn:addItem(getText("UI_LXWP_respawn_small"), true)
+    cRespawn:addItem(getText("UI_LXWP_respawn_nothing"), false)
+    local small = group("small", "SMALL_", { { "bag", "BACKPACK", "small_backpack" }, { "weapons", "WEAPONS", "small_weapons" },
+        { "tools", "TOOLS", "small_tools" }, { "survival", "SURVIVAL", "small_survival" } })
+
+    -- Greys out what is not in use. The combo box has no onChange of its own worth following: the
+    -- small kit's switches are greyed when the settings are accepted.
+    local function greyOut(on)
+        for _, t in pairs(full) do t:setEnabled(on) end
+        cRespawn:setEnabled(on)
+        for _, t in pairs(small) do t:setEnabled(on and cRespawn:getValue() == SMALL) end
     end
 
-    o.apply = function(self)
+    o.apply = function()
         opt.enabled = tEnabled:getValue() == true
-        opt.backpack = tBag:getValue() == true
-        opt.weapons = tWeapons:getValue() == true
-        opt.tools = tTools:getValue() == true
-        opt.survival = tSurvival:getValue() == true
-        setGroupsEnabled(opt.enabled)
+        opt.respawn = cRespawn:getValue()
+        for key, t in pairs(full) do opt.full[key] = t:getValue() == true end
+        for key, t in pairs(small) do opt.small[key] = t:getValue() == true end
+        greyOut(opt.enabled)
     end
 
     -- onChange runs on the click, BEFORE the options screen writes the new value into the
     -- option (MainOptions does that in its own apply()), so getValue() would still hand back
     -- the previous one here. Use the value we are given, and only touch the greying: the real
     -- settings are read in apply(), which PZAPI calls right after committing every value.
-    tEnabled.onChange = function(self, value) setGroupsEnabled(value) end
+    tEnabled.onChange = function(_, value) greyOut(value == true) end
 
     -- PZAPI does not call apply() on load: force it on menu entry and on game start.
     Events.OnMainMenuEnter.Add(function() o:apply() end)
